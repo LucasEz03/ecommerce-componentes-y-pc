@@ -1,21 +1,23 @@
 import { useState, useEffect } from 'react'
+import { useParams } from 'react-router-dom'
 import { getProductById } from '../mock/asyncMock'
 import ItemDetail from './ItemDetail'
 
-const ItemDetailContainer = ({ productId = '1' }) => {
+const ItemDetailContainer = () => {
     const [product, setProduct] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+    const { id } = useParams()
 
     useEffect(() => {
         setLoading(true)
         setError(null)
 
-        getProductById(productId)
+        getProductById(id)
         .then((data) => setProduct(data))
         .catch((err) => setError(err.message))
         .finally(() => setLoading(false))
-    }, [productId])
+    }, [id])
 
     if (loading) return <p className="loading">Cargando producto...</p>
     if (error) return <p className="error">{error}</p>

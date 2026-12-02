@@ -89,10 +89,14 @@ const products = [
     },
 ]
 
-export const getProducts = () => {
+export const getProducts = (categoryId) => {
     return new Promise((resolve) => {
         setTimeout(() => {
-        resolve(products)
+        if (categoryId) {
+            resolve(products.filter((prod) => prod.category === categoryId))
+        } else {
+            resolve(products)
+        }
         }, 2000)
     })
 }

@@ -12,7 +12,7 @@ const ItemDetail = ({ product }) => {
         <img src={img} alt={name} className="item-detail-img" />
 
         <div className="item-detail-info">
-            <p className="item-detail-category">{category}</p>
+            <p className="item-detail-category">{category.replace('-', ' ')}</p>
             <h2 className="item-detail-name">{name}</h2>
             <p className="item-detail-price">${price.toLocaleString('es-AR')}</p>
             <p className="item-detail-description">{description}</p>
