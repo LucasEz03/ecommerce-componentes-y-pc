@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { getProductById } from '../mock/asyncMock'
+import { getProductById } from '../services/productsService'
 import ItemDetail from './ItemDetail'
+import Loader from './Loader'
 
 const ItemDetailContainer = () => {
     const [product, setProduct] = useState(null)
@@ -10,16 +11,30 @@ const ItemDetailContainer = () => {
     const { id } = useParams()
 
     useEffect(() => {
+        const loadProduct = async () => {
         setLoading(true)
         setError(null)
 
-        getProductById(id)
-        .then((data) => setProduct(data))
-        .catch((err) => setError(err.message))
-        .finally(() => setLoading(false))
+        try {
+            const data = await getProductById(id)
+
+            if (data) {
+            setProduct(data)
+            } else {
+            setError('El producto no existe')
+            }
+        } catch (err) {
+            console.error(err)
+            setError('No pudimos cargar el producto. Intentá de nuevo más tarde.')
+        } finally {
+            setLoading(false)
+        }
+        }
+
+        loadProduct()
     }, [id])
 
-    if (loading) return <p className="loading">Cargando producto...</p>
+    if (loading) return <Loader message="Cargando producto..." />
     if (error) return <p className="error">{error}</p>
 
     return <ItemDetail product={product} />
