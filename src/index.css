@@ -121,7 +121,6 @@ body {
   color: #059669;
 }
 
-/* Detalle de producto */
 .error {
   text-align: center;
   color: #dc2626;
@@ -221,4 +220,28 @@ button:disabled {
   .item-detail-img {
     width: 100%;
   }
+}
+
+.navbar-logo a {
+  color: white;
+  text-decoration: none;
+}
+
+.item-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  background-color: #1f2937;
+  color: white;
+  text-decoration: none;
+}
+
+.item-link:hover {
+  background-color: #374151;
+}
+
+.not-found {
+  text-align: center;
+  margin-top: 4rem;
 }
