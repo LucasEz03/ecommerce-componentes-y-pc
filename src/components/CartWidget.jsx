@@ -1,12 +1,17 @@
-import { FaShoppingCart } from "react-icons/fa";
+import { useContext } from 'react'
+import { Link } from 'react-router-dom'
+import { FaShoppingCart } from 'react-icons/fa'
+import { CartContext } from '../context/CartContext'
 
 const CartWidget = () => {
-    return (
-        <div className="cart-widget">
-        <FaShoppingCart />
-        <span className="cart-count">3</span>
-        </div>
-    );
-};
+    const { totalItems } = useContext(CartContext)
 
-export default CartWidget;
+    return (
+        <Link to="/cart" className="cart-widget">
+        <FaShoppingCart />
+        {totalItems > 0 && <span className="cart-count">{totalItems}</span>}
+        </Link>
+    )
+}
+
+export default CartWidget

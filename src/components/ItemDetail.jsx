@@ -1,10 +1,16 @@
+import { useContext, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CartContext } from '../context/CartContext'
 import ItemCount from './ItemCount'
 
 const ItemDetail = ({ product }) => {
     const { name, price, category, img, stock, description, warranty, specs } = product
+    const { addItem } = useContext(CartContext)
+    const [added, setAdded] = useState(false)
 
     const handleAdd = (quantity) => {
-        console.log(`Agregaste ${quantity} unidad(es) de ${name}`)
+        addItem(product, quantity)
+        setAdded(true)
     }
 
     return (
@@ -28,7 +34,14 @@ const ItemDetail = ({ product }) => {
             {warranty && <p className="item-detail-warranty">🛡️ {warranty}</p>}
             <p className="item-detail-stock">Stock disponible: {stock}</p>
 
+            {added ? (
+            <div className="item-detail-actions">
+                <Link to="/cart" className="item-link">Terminar mi compra</Link>
+                <Link to="/" className="item-link item-link-secondary">Seguir comprando</Link>
+            </div>
+            ) : (
             <ItemCount stock={stock} onAdd={handleAdd} />
+            )}
         </div>
         </article>
     )
