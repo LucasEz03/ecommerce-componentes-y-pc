@@ -44,9 +44,7 @@ const Cart = () => {
             <h2>Total: ${totalPrice.toLocaleString('es-AR')}</h2>
             <div className="cart-buttons">
             <button className="cart-clear" onClick={clear}>Vaciar carrito</button>
-            <button className="cart-checkout" onClick={() => alert('Próximamente: finalizar compra')}>
-                Finalizar compra
-            </button>
+            <Link to="/checkout" className="cart-checkout">Finalizar compra</Link>
             </div>
         </div>
         </section>
