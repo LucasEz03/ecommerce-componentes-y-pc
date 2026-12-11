@@ -1,8 +1,21 @@
 # TechStore
 
-E-commerce de venta de componentes de PC (procesadores, placas madre, memorias RAM, monitores, etc.). Permite explorar el catálogo de productos almacenado en Cloud Firestore, filtrarlos por categoría, ver el detalle de cada uno, registrarse e iniciar sesión, gestionar un carrito de compras y finalizar la compra mediante un checkout protegido que registra órdenes reales en Firebase.
+E-commerce de venta de componentes de PC (procesadores, placas madre, memorias RAM, monitores, etc.). Permite explorar el catálogo de productos almacenado en Cloud Firestore, filtrarlos por categoría, ver el detalle de cada uno, registrarse e iniciar sesión, gestionar un carrito de compras y finalizar la compra mediante un checkout que registra órdenes reales en Firebase.
 
-Proyecto desarrollado como parte del curso de React de Coderhouse. Actualmente cuenta con el layout inicial, el catálogo dinámico desde Firestore, la vista de detalle, la navegación con React Router, un carrito funcional con Context API, autenticación con Firebase Authentication y un checkout protegido que genera órdenes de compra.
+Proyecto final desarrollado como parte del curso de React de Coderhouse.
+
+🔗 **Aplicación desplegada:** [https://ecommerce-componentes-y-pc.vercel.app](https://ecommerce-componentes-y-pc.vercel.app)
+
+## Funcionalidades
+
+- Catálogo de productos y detalle obtenidos desde Cloud Firestore.
+- Filtrado por categoría mediante consultas a Firestore (`query` y `where`).
+- Carrito de compras con Context API: agregar, eliminar, vaciar y cálculo de cantidades y total.
+- Registro, inicio y cierre de sesión con Firebase Authentication. La sesión se mantiene al recargar.
+- Checkout con renderizado condicional: sin sesión muestra el acceso para iniciar sesión o registrarse; con sesión, el formulario de compra.
+- Generación de órdenes en la colección `orders` de Firestore, mostrando el ID generado.
+- Estados de carga y mensajes de error en cada operación con Firebase.
+- Navegación con React Router y layout compartido.
 
 ## Tecnologías utilizadas
 
@@ -15,6 +28,7 @@ Proyecto desarrollado como parte del curso de React de Coderhouse. Actualmente c
 - react-icons
 - CSS
 - ESLint
+- Vercel (despliegue)
 
 ## Instalación y ejecución
 
@@ -46,6 +60,14 @@ Proyecto desarrollado como parte del curso de React de Coderhouse. Actualmente c
 
 6. Abrir en el navegador la URL que muestra la terminal (normalmente `http://localhost:5173`).
 
+### Otros comandos
+
+```bash
+npm run build     # genera la versión de producción en /dist
+npm run preview   # sirve localmente la versión de producción
+npm run lint      # revisa el código con ESLint
+```
+
 ## Variables de entorno
 
 Crear un archivo `.env` en la raíz (basado en `.env.example`) con los siguientes nombres de variables. El archivo `.env` no se sube al repositorio.
@@ -59,6 +81,12 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
 ```
 
+## Despliegue
+
+La aplicación está desplegada en Vercel, conectada al repositorio de GitHub (despliegue desde la rama `main`). Las mismas variables de entorno de Firebase se configuraron en el panel de Vercel.
+
+El archivo `vercel.json` redirige todas las rutas a `index.html`, para que React Router funcione al recargar o entrar directamente a una URL como `/item/3`.
+
 ## Rutas de la aplicación
 
 | Ruta | Descripción |
@@ -69,7 +97,7 @@ VITE_FIREBASE_APP_ID=
 | `/cart` | Muestra el carrito: items, subtotales, total, y botones para eliminar, vaciar y finalizar la compra. |
 | `/login` | Formulario de inicio de sesión. |
 | `/register` | Formulario de registro de usuario. |
-| `/checkout` | **Ruta protegida.** Requiere sesión iniciada y carrito con productos. Muestra el resumen y el formulario de entrega, y genera la orden. |
+| `/checkout` | Checkout con renderizado condicional: sin sesión muestra el acceso para autenticarse; con sesión y carrito con productos, muestra el resumen y el formulario de entrega. Con el carrito vacío redirige al catálogo. |
 | `*` | Página 404 para cualquier ruta inexistente. |
 
 Todas las rutas se renderizan dentro de un `Layout` compartido, por lo que el `Navbar` y el `CartWidget` están visibles en cada una.
@@ -142,7 +170,6 @@ src/
 │   ├── Login.jsx
 │   ├── Navbar.jsx
 │   ├── NotFound.jsx
-│   ├── ProtectedRoute.jsx
 │   └── Register.jsx
 ├── context/
 │   ├── AuthContext.jsx
@@ -160,13 +187,14 @@ src/
 public/
 └── img/
 .env.example
+vercel.json
 ```
 
 ## Componentes
 
 ### Estructura y navegación
 
-- **App**: componente raíz que envuelve las rutas con `AuthProvider` y `CartProvider`, y configura React Router dentro de un `Layout` compartido. La ruta `/checkout` está protegida con `ProtectedRoute`.
+- **App**: componente raíz que envuelve las rutas con `AuthProvider` y `CartProvider`, y configura React Router dentro de un `Layout` compartido.
 - **Layout**: layout con ruta anidada. Renderiza el `Navbar` y, mediante `<Outlet />`, la página correspondiente a la URL.
 - **Navbar**: barra de navegación maquetada con Flexbox. Muestra el logo (link a la home), las categorías de productos (cada una con un `Link` a `/category/:categoryId`), el bloque de usuario y el `CartWidget`. Con sesión iniciada muestra el email del usuario y un botón para cerrar sesión; sin sesión, los links a Ingresar y Registrarse.
 - **CartWidget**: consume el contexto del carrito y muestra un ícono con la cantidad total de unidades (el número se oculta si está vacío). Funciona como link a `/cart`.
@@ -185,7 +213,7 @@ public/
 ### Carrito y checkout
 
 - **Cart**: página del carrito. Si está vacío, muestra un mensaje con un link al catálogo; si tiene productos, lista nombre, cantidad, precio unitario y subtotal, con botón para eliminar cada uno, el total, "Vaciar carrito" y "Finalizar compra" (link a `/checkout`).
-- **Checkout**: contiene la lógica del checkout. Verifica usuario autenticado y carrito con productos, valida el formulario y crea la orden con `createOrder`. Al terminar con éxito muestra el ID de la orden y vacía el carrito; si hay un error, el carrito se conserva. Si el carrito está vacío, redirige al catálogo.
+- **Checkout**: contiene la lógica del checkout y usa renderizado condicional. Mientras se verifica la sesión muestra un `Loader`; sin usuario autenticado muestra el acceso para iniciar sesión o crear una cuenta; con sesión y carrito con productos muestra el resumen y el formulario; con el carrito vacío redirige al catálogo. Valida los datos, crea la orden con `createOrder`, muestra el ID generado y vacía el carrito solo si la operación fue exitosa. Ante un error, el carrito se conserva.
 - **CheckoutForm**: formulario de datos de entrega (solo presentación). Los campos obligatorios se validan antes de generar la orden.
 
 ### Autenticación
@@ -193,8 +221,15 @@ public/
 - **AuthForm**: formulario reutilizable de email y contraseña, usado por login y registro. Valida los campos y muestra los errores de Firebase traducidos.
 - **Login**: inicia sesión y redirige a la ruta desde la que se llegó (por ejemplo, `/checkout`).
 - **Register**: registra un usuario nuevo con email y contraseña.
-- **ProtectedRoute**: protege rutas. Espera a que termine la validación inicial de la sesión y, si no hay usuario, redirige a `/login`.
 
 ### Contextos
 
-- **AuthContext**: gestiona globalmente el usuario autenticado. Expone `user`, `loading`, `register`, `login` y `logout`. Usa `onAuthStateChanged` para mantener la sesión
+- **AuthContext**: gestiona globalmente el usuario autenticado. Expone `user`, `loading`, `register`, `login` y `logout`. Usa `onAuthStateChanged` para mantener la sesión al recargar la aplicación.
+- **CartContext**: gestiona el estado `cart` y expone `addItem`, `removeItem`, `clear`, `isInCart`, `totalItems` y `totalPrice`. Todas las operaciones actualizan el estado de forma inmutable. Si un producto ya está en el carrito, suma la cantidad sin duplicarlo ni superar el stock.
+
+### Firebase, servicios y utilidades
+
+- **firebase/config.js**: inicializa Firebase con las variables de entorno y exporta `db` (Firestore) y `auth` (Authentication).
+- **services/productsService.js**: `getProducts` (con filtro opcional por categoría usando `query` y `where`) y `getProductById`.
+- **services/ordersService.js**: `createOrder`, que guarda la orden en la colección `orders` con `addDoc` y `serverTimestamp()`, y devuelve el ID generado.
+- **utils/getAuthErrorMessage.js**: traduce los códigos de error de Firebase Authentication a mensajes claros en español.
