@@ -7,7 +7,6 @@ import ItemDetailContainer from './components/ItemDetailContainer'
 import Cart from './components/Cart'
 import Login from './components/Login'
 import Register from './components/Register'
-import ProtectedRoute from './components/ProtectedRoute'
 import Checkout from './components/Checkout'
 import NotFound from './components/NotFound'
 
@@ -30,14 +29,7 @@ function App() {
               <Route path="/cart" element={<Cart />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              <Route
-                path="/checkout"
-                element={
-                  <ProtectedRoute>
-                    <Checkout />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/checkout" element={<Checkout />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

@@ -4,6 +4,7 @@ import { AuthContext } from '../context/AuthContext'
 import { CartContext } from '../context/CartContext'
 import { createOrder } from '../services/ordersService'
 import CheckoutForm from './CheckoutForm'
+import Loader from './Loader'
 
 const initialForm = { fullName: '', phone: '', address: '', city: '', notes: '' }
 
@@ -16,10 +17,10 @@ const validate = (form) => {
     if (!form.city.trim()) errors.city = 'Ingresá tu ciudad.'
 
     return errors
-}
+    }
 
-const Checkout = () => {
-    const { user } = useContext(AuthContext)
+    const Checkout = () => {
+    const { user, loading: authLoading } = useContext(AuthContext)
     const { cart, totalPrice, clear } = useContext(CartContext)
     const [form, setForm] = useState(initialForm)
     const [errors, setErrors] = useState({})
@@ -70,6 +71,26 @@ const Checkout = () => {
             <p>Tu número de orden es:</p>
             <p className="order-id">{orderId}</p>
             <Link to="/" className="item-link">Volver al catálogo</Link>
+        </section>
+        )
+    }
+
+    if (authLoading) return <Loader message="Verificando sesión..." />
+
+
+    if (!user) {
+        return (
+        <section className="checkout">
+            <h1>Finalizar compra</h1>
+            <p className="auth-notice">Para finalizar tu compra necesitás iniciar sesión.</p>
+            <div className="item-detail-actions">
+            <Link to="/login" state={{ from: '/checkout' }} className="item-link">
+                Iniciar sesión
+            </Link>
+            <Link to="/register" className="item-link item-link-secondary">
+                Crear cuenta
+            </Link>
+            </div>
         </section>
         )
     }
